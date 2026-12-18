@@ -1,0 +1,12 @@
+# Build directories
+build/
+cmake-build-*/
+
+# Executables
+*.exe
+*.dll
+*.obj
+*.o
+
+# IDE
+.vscode/
