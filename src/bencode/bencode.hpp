@@ -2,8 +2,11 @@
 #include <string>
 #include <variant>
 #include <cstdint>
+#include <cstddef>
 #include <vector>
 #include <map>
+#include <string_view>
+#include <stdexcept>
 
 struct bencodeItem;
 
@@ -19,4 +22,16 @@ struct bencodeItem{
     > value;
 };
 
+struct bencodeParser{
+    std::string_view input;
+    std::size_t pos = 0;
+
+    char peek() const;
+    char consume(); 
+    void expect(char expected);
+    std::string parseString();
+};
+
 std::string encode(const bencodeItem& items);
+
+bencodeItem decode(std::string_view input);

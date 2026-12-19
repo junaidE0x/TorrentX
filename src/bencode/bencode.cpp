@@ -1,5 +1,4 @@
 #include "bencode.hpp"
-#include <iostream>
 #include <string>
 #include <variant>
 #include <cstdint>
