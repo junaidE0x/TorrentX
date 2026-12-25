@@ -2,7 +2,7 @@
 #include "bencode/bencode.hpp"
 
 int main() {
-    std::string input = "5:hey";
+    std::string input = "ll5:hello";
 
     try {
         bencodeItem result = decode(input);

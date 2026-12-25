@@ -3,6 +3,23 @@
 #include <limits>
 #include <stdexcept>
 
+class DepthGuard {
+private:
+    std::size_t& depth;
+
+public:
+    explicit DepthGuard(std::size_t& d) : depth(d) {
+        ++depth;
+    }
+
+    ~DepthGuard() {
+        --depth;
+    }
+
+    DepthGuard(DepthGuard&&) = delete;
+    DepthGuard& operator=(DepthGuard&&) = delete;
+};
+
 char bencodeParser::peek() const{
     if (pos >= input.size()){
         throw std::runtime_error("Unexpected end of input");
@@ -45,10 +62,11 @@ std::string bencodeParser::parseString(){
         char digit = consume();
 
         std::size_t digitVal = digit - '0';
-        if (length > (std::numeric_limits<std::size_t>::max() - digitVal) / 10)
+
+        if(length > (std::numeric_limits<std::size_t>::max() - digitVal) / 10)
             throw std::runtime_error("String length overflow");
 
-        length = length * 10 + (digit - '0');
+        length = length * 10 + digitVal;
     }
 
     expect(':');
@@ -61,8 +79,135 @@ std::string bencodeParser::parseString(){
     return result;
 }
 
+std::int64_t bencodeParser::parseInteger(){
+    expect('i');
+
+    bool negative = false;
+    std::uint64_t val = 0;
+
+    if(peek() == '+')
+        throw std::runtime_error("Positive sign invalid for integers");
+
+    if(peek() == '-'){
+        negative = true;
+        consume();
+    }
+
+    std::uint64_t limit = negative
+    ? static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()) + 1
+    : static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max());
+
+    if(peek() == '0'){
+        consume();
+
+        if(peek() != 'e')
+            throw std::runtime_error("Invalid integer: leading zeros are not allowed");
+        if(negative)
+            throw std::runtime_error("Negative zero is invalid");
+
+        expect('e');
+        return 0;
+    }
+
+    if (!std::isdigit(static_cast<unsigned char>(peek())))
+        throw std::runtime_error("Expected integer digit");
+
+    while(std::isdigit(static_cast<unsigned char>(peek()))){
+        char digit = consume();
+
+        std::uint64_t digitVal = digit - '0';
+
+        if(val > (limit - digitVal) / 10)
+            throw std::runtime_error("Integer overflow");
+
+        val = val * 10 + digitVal;
+    }
+
+    expect('e');
+
+    if(negative){
+        if(val == limit)
+            return std::numeric_limits<std::int64_t>::min();
+
+        return -static_cast<std::int64_t>(val);
+    }
+    
+    return static_cast<std::int64_t>(val);
+}
+
+bencodeList bencodeParser::parseList(){
+    expect('l');
+
+    bencodeList list;
+
+    while(peek() != 'e'){
+        bencodeItem item = parseItem();
+        list.push_back(item);
+    }
+
+    expect('e');
+    return list;
+}
+
+bencodeDict bencodeParser::parseDictionary(){
+    expect('d');
+
+    bencodeDict dict;
+    std::string previousKey;
+    bool hasPreviousKey = false;
+
+    while(peek() != 'e'){
+        std::string key = parseString();
+        bencodeItem value = parseItem(); 
+
+        if(hasPreviousKey && previousKey >= key)
+            throw std::runtime_error("Key must be in increasing bytewise lexicographical order");
+
+        auto [it, inserted] = dict.try_emplace(key, value);
+        if(!inserted)
+            throw std::runtime_error("Duplicate key detected");
+
+        previousKey = key;
+        hasPreviousKey = true;
+    }
+
+    expect('e');
+    return dict;
+}
+
+bencodeItem bencodeParser::parseItem(){
+    char c = peek();
+
+    if(std::isdigit(static_cast<unsigned char>(c))){
+        return bencodeItem{parseString()};
+    }
+
+    if(c == 'i'){
+        return bencodeItem{parseInteger()};    }
+    
+    if(c == 'l' || c == 'd'){
+        if(depth >= MAX_DEPTH)
+            throw std::runtime_error("Maximum nesting depth exceeded");
+
+        DepthGuard guard(depth);
+
+        if(c == 'l')
+            return bencodeItem{parseList()};
+
+        return bencodeItem{parseDictionary()};
+    }
+
+    throw std::runtime_error("Invalid bencode token");
+}
+
 bencodeItem decode(std::string_view input) {
     bencodeParser parser{input};
 
-    return bencodeItem{parser.parseString()};
+    bencodeItem result = parser.parseItem();
+
+    if(parser.pos != input.size()){
+        throw std::runtime_error("Trailing data after bencode value");
+    }
+
+    return result;
 }
