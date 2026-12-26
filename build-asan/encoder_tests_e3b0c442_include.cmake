@@ -1,0 +1,5 @@
+if(EXISTS "C:/Users/JUNAID/OneDrive/Desktop/TorrentX/build-asan/encoder_tests_e3b0c442_tests.cmake")
+  include("C:/Users/JUNAID/OneDrive/Desktop/TorrentX/build-asan/encoder_tests_e3b0c442_tests.cmake")
+else()
+  add_test(encoder_tests_NOT_BUILT encoder_tests_NOT_BUILT)
+endif()

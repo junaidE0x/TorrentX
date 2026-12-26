@@ -1,6 +1,6 @@
 
 #include <gtest/gtest.h>
-#include "bencode.hpp"
+#include "bencode/bencode.hpp"
 
 // String encoding
 TEST(BencodeEncoder, EncodesString) {
@@ -93,4 +93,12 @@ TEST(BencodeEncoder, SortsDictionaryKeys) {
     };
 
     EXPECT_EQ(encode(item), "d1:ai1e1:bi2ee");
+}
+
+TEST(bencodeParser, DecodeStrings){
+    EXPECT_EQ(decode("0:"), bencodeItem{std::string("")});
+    EXPECT_EQ(decode("3:cat"), bencodeItem{std::string("cat")});
+    EXPECT_THROW(decode("03:cat"), std::runtime_error);
+    EXPECT_THROW(decode("00:"), std::runtime_error);
+    EXPECT_THROW(decode("5:hey"), std::runtime_error);
 }

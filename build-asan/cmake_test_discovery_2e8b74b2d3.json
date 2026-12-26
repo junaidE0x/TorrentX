@@ -1,0 +1,68 @@
+{
+  "tests": 10,
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "BencodeEncoder",
+      "tests": 9,
+      "testsuite": [
+        {
+          "name": "EncodesString",
+          "file": "C:\\Users\\JUNAID\\OneDrive\\Desktop\\TorrentX\\tests\\unit\\encoder_test.cpp",
+          "line": 6
+        },
+        {
+          "name": "EncodesEmptyString",
+          "file": "C:\\Users\\JUNAID\\OneDrive\\Desktop\\TorrentX\\tests\\unit\\encoder_test.cpp",
+          "line": 14
+        },
+        {
+          "name": "EncodesBinaryString",
+          "file": "C:\\Users\\JUNAID\\OneDrive\\Desktop\\TorrentX\\tests\\unit\\encoder_test.cpp",
+          "line": 22
+        },
+        {
+          "name": "EncodesPositiveInteger",
+          "file": "C:\\Users\\JUNAID\\OneDrive\\Desktop\\TorrentX\\tests\\unit\\encoder_test.cpp",
+          "line": 34
+        },
+        {
+          "name": "EncodesNegativeInteger",
+          "file": "C:\\Users\\JUNAID\\OneDrive\\Desktop\\TorrentX\\tests\\unit\\encoder_test.cpp",
+          "line": 42
+        },
+        {
+          "name": "EncodesEmptyList",
+          "file": "C:\\Users\\JUNAID\\OneDrive\\Desktop\\TorrentX\\tests\\unit\\encoder_test.cpp",
+          "line": 50
+        },
+        {
+          "name": "EncodesEmptyDictionary",
+          "file": "C:\\Users\\JUNAID\\OneDrive\\Desktop\\TorrentX\\tests\\unit\\encoder_test.cpp",
+          "line": 58
+        },
+        {
+          "name": "EncodesNestedList",
+          "file": "C:\\Users\\JUNAID\\OneDrive\\Desktop\\TorrentX\\tests\\unit\\encoder_test.cpp",
+          "line": 66
+        },
+        {
+          "name": "SortsDictionaryKeys",
+          "file": "C:\\Users\\JUNAID\\OneDrive\\Desktop\\TorrentX\\tests\\unit\\encoder_test.cpp",
+          "line": 86
+        }
+      ]
+    },
+    {
+      "name": "bencodeParser",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "DecodeStrings",
+          "file": "C:\\Users\\JUNAID\\OneDrive\\Desktop\\TorrentX\\tests\\unit\\encoder_test.cpp",
+          "line": 98
+        }
+      ]
+    }
+  ]
+}
