@@ -201,6 +201,10 @@ bencodeItem bencodeParser::parseItem(){
 }
 
 bencodeItem decode(std::string_view input) {
+    if (input.size() > bencodeParser::MAX_INPUT_SIZE) {
+        throw std::runtime_error("Input exceeds maximum allowed size");
+    }
+
     bencodeParser parser{input};
 
     bencodeItem result = parser.parseItem();

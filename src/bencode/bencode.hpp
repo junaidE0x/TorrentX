@@ -20,6 +20,8 @@ struct bencodeItem{
         bencodeList,
         bencodeDict
     > value;
+
+    bool operator==(const bencodeItem&) const = default;
 };
 
 struct bencodeParser{
@@ -27,6 +29,7 @@ struct bencodeParser{
     std::size_t pos = 0;
     std::size_t depth = 0;
     static constexpr std::size_t MAX_DEPTH = 100;
+    static constexpr std::size_t MAX_INPUT_SIZE = 10 * 1024 * 1024;
 
     bencodeItem parseItem();
     char peek() const;

@@ -1,6 +1,6 @@
 
 #include <gtest/gtest.h>
-#include "bencode.hpp"
+#include "bencode/bencode.hpp"
 
 // String encoding
 TEST(BencodeEncoder, EncodesString) {

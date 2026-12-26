@@ -18,7 +18,7 @@ add_library(bencode
 
 target_include_directories(bencode
     PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/bencode
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
 # Main application
@@ -27,6 +27,15 @@ add_executable(torrentx
 )
 
 target_link_libraries(torrentx
+    PRIVATE bencode
+)
+
+# Fuzzing executable
+add_executable(fuzz_bencode
+    tests/fuzz/mutation_fuzz.cpp
+)
+
+target_link_libraries(fuzz_bencode
     PRIVATE bencode
 )
 
@@ -40,6 +49,7 @@ if(BUILD_TESTING)
     FetchContent_Declare(
         googletest
         URL https://github.com/google/googletest/archive/refs/tags/v1.16.0.zip
+        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     )
 
     set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
