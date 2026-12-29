@@ -1,5 +1,5 @@
 #include "bencode.hpp"
-#include <ctype.h>
+#include <cctype>
 #include <limits>
 #include <stdexcept>
 
@@ -158,7 +158,26 @@ bencodeDict bencodeParser::parseDictionary(){
 
     while(peek() != 'e'){
         std::string key = parseString();
-        bencodeItem value = parseItem(); 
+
+        bool isInfo = (depth == 1 && key == "info");
+
+        std::size_t infoStart = 0;
+
+        if(isInfo){
+            infoStart = pos;
+        }
+
+        bencodeItem value = parseItem();
+
+        if(isInfo){
+            std::size_t infoEnd = pos;
+
+            if(!std::holds_alternative<bencodeDict>(value.value)){
+                throw std::runtime_error("Info value must be a dictionary");
+            }
+
+            infoBytes = input.substr(infoStart, infoEnd - infoStart);
+        }
 
         if(hasPreviousKey && previousKey >= key)
             throw std::runtime_error("Key must be in increasing bytewise lexicographical order");
@@ -214,4 +233,31 @@ bencodeItem decode(std::string_view input) {
     }
 
     return result;
+}
+
+decodedTorrentData decodeTorrent(std::string_view input) {
+    if (input.size() > bencodeParser::MAX_INPUT_SIZE) {
+        throw std::runtime_error("Input exceeds maximum allowed size");
+    }
+
+    bencodeParser parser{input};
+
+    bencodeItem result = parser.parseItem();
+
+    if (parser.pos != input.size()) {
+        throw std::runtime_error("Trailing data after bencode value");
+    }
+
+    if (!std::holds_alternative<bencodeDict>(result.value)) {
+        throw std::runtime_error("Torrent root must be a dictionary");
+    }
+
+    if (!parser.infoBytes.has_value()) {
+        throw std::runtime_error("Missing info dictionary");
+    }
+
+    return {
+        std::move(result),
+        std::string(*parser.infoBytes)
+    };
 }

@@ -2,11 +2,10 @@
 #include <string>
 #include <variant>
 #include <cstdint>
-#include <cstddef>
 #include <vector>
 #include <map>
 #include <string_view>
-#include <stdexcept>
+#include <optional>
 
 struct bencodeItem;
 
@@ -30,6 +29,7 @@ struct bencodeParser{
     std::size_t depth = 0;
     static constexpr std::size_t MAX_DEPTH = 100;
     static constexpr std::size_t MAX_INPUT_SIZE = 10 * 1024 * 1024;
+    std::optional<std::string_view> infoBytes;
 
     bencodeItem parseItem();
     char peek() const;
@@ -41,6 +41,13 @@ struct bencodeParser{
     bencodeDict parseDictionary();
 };
 
+struct decodedTorrentData{
+    bencodeItem root;
+    std::string infoBytes;
+};
+
 std::string encode(const bencodeItem& items);
 
 bencodeItem decode(std::string_view input);
+
+decodedTorrentData decodeTorrent(std::string_view input);
